@@ -1,0 +1,12 @@
+target/
+*.class
+*.jar
+*.war
+.idea/
+*.iml
+.vscode/
+.DS_Store
+application-local.properties
+
+# IMPORTANT: Never commit your API key!
+# Make sure application.properties with real key is in .gitignore if you push to GitHub

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Results - Smart Career Advisor</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+        .header {
+            background: rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .header h1 { font-size: 1.4rem; font-weight: 700; color: #a78bfa; }
+        .back-btn {
+            margin-left: auto;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #e2e8f0;
+            padding: 0.5rem 1.2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .container { max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; }
+        .score-hero {
+            text-align: center;
+            padding: 2.5rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            margin-bottom: 2rem;
+        }
+        .score-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.2rem;
+            border: 6px solid;
+            position: relative;
+        }
+        .score-number { font-size: 3rem; font-weight: 900; line-height: 1; }
+        .score-max { font-size: 0.85rem; color: #94a3b8; }
+        .score-label {
+            display: inline-block;
+            padding: 0.4rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            background: rgba(255,255,255,0.1);
+            margin-bottom: 0.8rem;
+        }
+        .score-hero p { color: #94a3b8; max-width: 500px; margin: 0 auto; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; }
+        .card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+        .card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .skill-tag {
+            display: inline-block;
+            padding: 0.3rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin: 0.25rem;
+        }
+        .skill-match { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+        .skill-missing { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+        ul.advice-list { list-style: none; }
+        ul.advice-list li {
+            padding: 0.6rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            font-size: 0.88rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+        ul.advice-list li:last-child { border-bottom: none; }
+        ul.advice-list li::before { content: attr(data-icon); margin-right: 0.5rem; }
+        .summary-card {
+            background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(79,70,229,0.1));
+            border: 1px solid rgba(124,58,237,0.3);
+            border-radius: 16px;
+            padding: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .next-step-card {
+            background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(6,95,70,0.1));
+            border: 1px solid rgba(16,185,129,0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        .next-step-card .icon { font-size: 2rem; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: linear-gradient(135deg, #7c3aed, #4f46e5); color: white; }
+        .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #e2e8f0; }
+        .actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+        @media (max-width: 700px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <span>🎯</span>
+    <h1>Smart Career Advisor</h1>
+    <a href="/" class="back-btn">← New Analysis</a>
+</div>
+
+<div class="container">
+
+    <!-- Score Hero -->
+    <div class="score-hero">
+        <div class="score-circle"
+             th:style="'border-color:' + ${scoreColor} + '; color:' + ${scoreColor}">
+            <span class="score-number" th:text="${analysis.matchScore}">75</span>
+            <span class="score-max">/100</span>
+        </div>
+        <div class="score-label" th:style="'color:' + ${scoreColor}"
+             th:text="${analysis.scoreLabel}">Good Match</div>
+        <h2 style="font-size:1.5rem; margin-bottom:0.5rem;"
+            th:text="'ATS Analysis for: ' + (${request.targetRole} ?: 'Your Target Role')">Analysis Complete</h2>
+        <p th:text="${analysis.summary}">Your summary here.</p>
+    </div>
+
+    <!-- Skills Grid -->
+    <div class="grid-2" style="margin-bottom:1.5rem;">
+        <div class="card">
+            <h3 style="color:#4ade80;">✅ Matched Skills</h3>
+            <div>
+                <span th:each="skill : ${analysis.matchedSkills}"
+                      class="skill-tag skill-match"
+                      th:text="${skill}"></span>
+                <p th:if="${#lists.isEmpty(analysis.matchedSkills)}"
+                   style="color:#64748b; font-size:0.85rem;">No matched skills found</p>
+            </div>
+        </div>
+        <div class="card">
+            <h3 style="color:#f87171;">❌ Missing Skills</h3>
+            <div>
+                <span th:each="skill : ${analysis.missingSkills}"
+                      class="skill-tag skill-missing"
+                      th:text="${skill}"></span>
+                <p th:if="${#lists.isEmpty(analysis.missingSkills)}"
+                   style="color:#4ade80; font-size:0.85rem;">Great! No major skill gaps found 🎉</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Strengths, Improvements, Interview Tips -->
+    <div class="grid-3" style="margin-bottom:1.5rem;">
+        <div class="card">
+            <h3 style="color:#60a5fa;">💪 Your Strengths</h3>
+            <ul class="advice-list">
+                <li th:each="s : ${analysis.strengths}" data-icon="⭐" th:text="${s}"></li>
+                <li th:if="${#lists.isEmpty(analysis.strengths)}" data-icon="ℹ️">Not enough data</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h3 style="color:#f59e0b;">🔧 Improvements</h3>
+            <ul class="advice-list">
+                <li th:each="imp : ${analysis.improvements}" data-icon="→" th:text="${imp}"></li>
+                <li th:if="${#lists.isEmpty(analysis.improvements)}" data-icon="✨">No major improvements needed</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h3 style="color:#a78bfa;">🎤 Interview Tips</h3>
+            <ul class="advice-list">
+                <li th:each="tip : ${analysis.interviewTips}" data-icon="💡" th:text="${tip}"></li>
+                <li th:if="${#lists.isEmpty(analysis.interviewTips)}" data-icon="ℹ️">No tips generated</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Next Step -->
+    <div class="next-step-card">
+        <div class="icon">🚀</div>
+        <div>
+            <h3 style="color:#34d399; margin-bottom:0.4rem;">Your Next Step</h3>
+            <p th:text="${analysis.nextStep}" style="color:#a7f3d0; font-size:0.95rem;"></p>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+        <form th:action="@{/cover-letter}" method="post">
+            <input type="hidden" name="resumeText" th:value="${request.resumeText}"/>
+            <input type="hidden" name="jobDescription" th:value="${request.jobDescription}"/>
+            <input type="hidden" name="targetRole" th:value="${request.targetRole}"/>
+            <button type="submit" class="btn btn-primary">📝 Generate Cover Letter</button>
+        </form>
+        <a href="/" class="btn btn-outline">🔄 Analyze Another Resume</a>
+    </div>
+
+    <p style="text-align:center; color:#475569; font-size:0.8rem; margin-top:2rem;">
+        Powered by LLaMA 3 70B via Groq AI • Free Tier
+    </p>
+</div>
+
+</body>
+</html>

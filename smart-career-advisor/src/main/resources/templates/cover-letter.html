@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cover Letter - Smart Career Advisor</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+        .header {
+            background: rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .header h1 { font-size: 1.4rem; font-weight: 700; color: #a78bfa; }
+        .back-btn {
+            margin-left: auto;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #e2e8f0;
+            padding: 0.5rem 1.2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+        .container { max-width: 800px; margin: 2rem auto; padding: 0 1.5rem; }
+        .card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+        .card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: #a78bfa;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .cover-text {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1.2rem 0;
+            white-space: pre-wrap;
+            line-height: 1.8;
+            color: #cbd5e1;
+            font-size: 0.95rem;
+        }
+        .btn-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.2rem; }
+        .btn {
+            padding: 0.7rem 1.4rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-primary { background: linear-gradient(135deg, #7c3aed, #4f46e5); color: white; }
+        .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #e2e8f0; }
+        .role-badge {
+            display: inline-block;
+            background: rgba(167,139,250,0.15);
+            border: 1px solid rgba(167,139,250,0.3);
+            color: #a78bfa;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <span>🎯</span>
+    <h1>Smart Career Advisor</h1>
+    <a href="/" class="back-btn">← New Analysis</a>
+</div>
+
+<div class="container">
+    <div class="card">
+        <h2>📝 AI-Generated Cover Letter</h2>
+        <div class="role-badge" th:text="'For: ' + (${request?.targetRole} ?: 'Your Target Role')">Role</div>
+        <p style="color:#94a3b8; font-size:0.88rem; margin-bottom:0.5rem;">
+            Tailored specifically to match the job description using your resume highlights.
+            Customize with your name and company details before sending.
+        </p>
+
+        <div class="cover-text" id="coverLetterText" th:text="${coverLetter}"></div>
+
+        <div class="btn-row">
+            <button class="btn btn-primary" onclick="copyToClipboard()">📋 Copy to Clipboard</button>
+            <a href="/" class="btn btn-outline">🔄 New Analysis</a>
+        </div>
+
+        <p style="color:#475569; font-size:0.78rem; margin-top:1rem;">
+            💡 Tip: Personalize this with your name, the hiring manager's name, and company-specific details before sending.
+        </p>
+    </div>
+</div>
+
+<script>
+function copyToClipboard() {
+    const text = document.getElementById('coverLetterText').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+        alert('✅ Cover letter copied to clipboard!');
+    }).catch(() => {
+        // Fallback
+        const el = document.createElement('textarea');
+        el.value = text;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        alert('✅ Copied!');
+    });
+}
+</script>
+</body>
+</html>

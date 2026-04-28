@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Career Advisor - AI Resume Analyzer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+        .header {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .logo { font-size: 1.8rem; }
+        .header h1 { font-size: 1.4rem; font-weight: 700; color: #a78bfa; }
+        .header p { font-size: 0.8rem; color: #94a3b8; }
+        .badge {
+            background: #10b981;
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: auto;
+        }
+        .container { max-width: 900px; margin: 2rem auto; padding: 0 1.5rem; }
+        .hero {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .hero h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a78bfa, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.8rem;
+        }
+        .hero p { color: #94a3b8; font-size: 1.05rem; }
+        .features {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.2rem;
+            flex-wrap: wrap;
+        }
+        .feature-tag {
+            background: rgba(167,139,250,0.1);
+            border: 1px solid rgba(167,139,250,0.3);
+            color: #a78bfa;
+            padding: 0.3rem 0.9rem;
+            border-radius: 20px;
+            font-size: 0.82rem;
+        }
+        .card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+        .form-group { margin-bottom: 1.5rem; }
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 0.5rem;
+        }
+        .label-hint { font-weight: 400; color: #64748b; font-size: 0.8rem; }
+        input[type="text"], textarea {
+            width: 100%;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+            resize: vertical;
+        }
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #a78bfa;
+            box-shadow: 0 0 0 3px rgba(167,139,250,0.15);
+        }
+        textarea { min-height: 160px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .btn-group { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .btn {
+            padding: 0.85rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            color: white;
+            box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(124,58,237,0.5); }
+        .btn-secondary {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #e2e8f0;
+        }
+        .btn-secondary:hover { background: rgba(255,255,255,0.12); }
+        .error-box {
+            background: rgba(239,68,68,0.15);
+            border: 1px solid rgba(239,68,68,0.4);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            color: #fca5a5;
+            font-size: 0.9rem;
+        }
+        .info-box {
+            background: rgba(59,130,246,0.1);
+            border: 1px solid rgba(59,130,246,0.3);
+            border-radius: 10px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.5rem;
+            color: #93c5fd;
+            font-size: 0.85rem;
+        }
+        .info-box strong { color: #60a5fa; }
+        @media (max-width: 640px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .hero h2 { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <span class="logo">🎯</span>
+    <div>
+        <h1>Smart Career Advisor</h1>
+        <p>AI-Powered Resume & Job Analyzer</p>
+    </div>
+    <span class="badge">⚡ Powered by Groq AI (Free)</span>
+</div>
+
+<div class="container">
+    <div class="hero">
+        <h2>Land Your Dream Job with AI</h2>
+        <p>Get instant ATS score, skill gap analysis, and tailored interview prep</p>
+        <div class="features">
+            <span class="feature-tag">🎯 ATS Score</span>
+            <span class="feature-tag">🔍 Skill Match</span>
+            <span class="feature-tag">📝 Cover Letter</span>
+            <span class="feature-tag">🎤 Interview Prep</span>
+            <span class="feature-tag">💡 AI Suggestions</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="info-box">
+            💡 <strong>How it works:</strong> Paste your resume text and the job description below.
+            Our AI (LLaMA 3 on Groq) will analyze compatibility, find skill gaps, and give you actionable advice.
+        </div>
+
+        <!-- Show validation errors if any -->
+        <div class="error-box" th:if="${error}">
+            ⚠️ <span th:text="${error}"></span>
+        </div>
+
+        <form th:action="@{/analyze}" th:object="${request}" method="post">
+            <!-- Validation errors -->
+            <div class="error-box" th:if="${#fields.hasErrors('*')}">
+                ⚠️ Please fix the errors below before submitting.
+            </div>
+
+            <div class="form-group">
+                <label>Target Role <span class="label-hint">(optional but recommended)</span></label>
+                <input type="text"
+                       th:field="*{targetRole}"
+                       placeholder="e.g. Senior Java Developer, Data Scientist, Product Manager"/>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Your Resume Text <span class="label-hint">(copy-paste your resume)</span></label>
+                    <textarea th:field="*{resumeText}"
+                              placeholder="Paste your resume here...&#10;&#10;Include: Work Experience, Skills, Education, Projects, Achievements"
+                              style="min-height: 280px;"></textarea>
+                    <div style="color:#ef4444; font-size:0.8rem; margin-top:0.3rem;"
+                         th:if="${#fields.hasErrors('resumeText')}"
+                         th:errors="*{resumeText}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Job Description <span class="label-hint">(paste the JD you're applying to)</span></label>
+                    <textarea th:field="*{jobDescription}"
+                              placeholder="Paste the job description here...&#10;&#10;Include: Requirements, Responsibilities, Qualifications"
+                              style="min-height: 280px;"></textarea>
+                    <div style="color:#ef4444; font-size:0.8rem; margin-top:0.3rem;"
+                         th:if="${#fields.hasErrors('jobDescription')}"
+                         th:errors="*{jobDescription}"></div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary">
+                    🔍 Analyze Resume (ATS Score)
+                </button>
+            </div>
+        </form>
+
+        <!-- Cover Letter Form (separate) -->
+        <form th:action="@{/cover-letter}" th:object="${request}" method="post" style="display:inline;">
+            <input type="hidden" name="resumeText" id="clResume"/>
+            <input type="hidden" name="jobDescription" id="clJD"/>
+            <input type="hidden" name="targetRole" id="clRole"/>
+            <button type="button" class="btn btn-secondary" onclick="submitCoverLetter()">
+                📝 Generate Cover Letter
+            </button>
+        </form>
+    </div>
+
+    <p style="text-align:center; color:#475569; font-size:0.8rem; margin-top:1.5rem;">
+        Built with Spring AI + Groq (LLaMA 3 70B) • Free tier • No data stored
+    </p>
+</div>
+
+<script>
+function submitCoverLetter() {
+    document.getElementById('clResume').value = document.querySelector('[name="resumeText"]').value;
+    document.getElementById('clJD').value = document.querySelector('[name="jobDescription"]').value;
+    document.getElementById('clRole').value = document.querySelector('[name="targetRole"]').value;
+    document.querySelector('form[action="/cover-letter"]').submit();
+}
+</script>
+</body>
+</html>

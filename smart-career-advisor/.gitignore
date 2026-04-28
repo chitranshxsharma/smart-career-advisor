@@ -6,7 +6,9 @@ target/
 *.iml
 .vscode/
 .DS_Store
+# secrets (DO NOT COMMIT)
 application-local.properties
+.env
 
 # IMPORTANT: Never commit your API key!
 # Make sure application.properties with real key is in .gitignore if you push to GitHub
